@@ -11,16 +11,16 @@
 ---
 
 # 1. 비동기 작업 구성하기
-## 람다를 이용해서 간단하게 Future 객체 만들기
-#### `runAsync(Runnable r)`
+## 1-1. 람다를 이용해서 간단하게 Future 객체 만들기
+### `runAsync(Runnable r)`
 - 반환값이 없는 비동기 작업을 만들 때 사용합니다.
 - `Runnable` 구현체를 람다로 전달할 수 있습니다.
 - 두 번째 인자로 `Excutor`를 지정할 수 있습니다.
-#### `supplyAsync(Supplier s)`
+### `supplyAsync(Supplier s)`
 - 반환값이 존재하는 비동기 작업을 만들 때 사용합니다.
 - `Supplier` 구현체를 람다로 전달할 수 있습니다.
 - 두 번째 인자로 `Excutor`를 지정할 수 있습니다.
-#### 사용 예시(`supplyAsync()`)
+### 사용 예시(`supplyAsync()`)
 ```java
 CompletableFuture<String> future = CompletableFuture.supplyAsync(() -> "Hello");
 
@@ -28,12 +28,12 @@ CompletableFuture<String> future = CompletableFuture.supplyAsync(() -> "Hello");
 
 assertEquals("Hello", future.get());
 ```
-## 잠깐! Excutor가 뭐야?
+## 1-2. 잠깐! Excutor란?
 - Executor는 Java에서 다중 스레드 및 비동기 작업을 관리하는 인터페이스입니다.
 - 주로 java.util.concurrent 패키지에서 제공됩니다.
 - 스레드 풀(thread pool)을 효과적으로 사용하고 스레드 생성 및 관리를 추상화하여 개발자가 간편하게 다양한 작업을 실행할 수 있도록 도와줍니다.
 
-## Java에서 제공하는 인터페이스 Excutor의 구현체들 (ExecutorService를 생성하는 팩토리 메서드들)
+### Java에서 제공하는 인터페이스 Excutor의 구현체들 (ExecutorService를 생성하는 팩토리 메서드들)
 - 사용 예시
   ```java
   ExecutorService executor = Executors.newFixedThreadPool(5); // 5개의 고정된 스레드 풀 생성
