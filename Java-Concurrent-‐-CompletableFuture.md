@@ -133,6 +133,8 @@ assertEquals("Hello World", completableFuture.get());
 
 ### `allOf()`
 - 여러 비동기 작업들의 결과가 완료될 때까지 블록된 상태로 기다렸다 결과를 취합합니다.
+
+#### 사용 예시(`allOf()`)
 ```java
 CompletableFuture<String> future1 = CompletableFuture.supplyAsync(() -> "Hello");
 CompletableFuture<String> future2 = CompletableFuture.supplyAsync(() -> "Beautiful");
@@ -149,38 +151,90 @@ assertTrue(future1.isDone());
 assertTrue(future2.isDone());
 assertTrue(future3.isDone());
 ```
-#### `allOf()`의 한계: 모든 Futures 의 결합된 결과를 반환하지 않는다.
-- `allOf()`로 기다린 후 `get()`으로 결과를 가져와야 한다!
-- 즉, 수동으로 각 Future 객체의 결과를 가져와야 한다.
-- 다행히도(?) `join()` 메서드를 통해 가져오는 방법이 있다.
-#### 정리
-- thenCompose
-  - 두 작업이 이어서 실행하도록 조합하며, **앞선 작업의 결과를 받아서 사용**할 수 있음
-  - 함수형 인터페이스 Function을 파라미터로 받음
-- thenCombine
-  - **두 작업을 독립적으로 실행**하고, 둘 다 완료되었을 때 콜백을 실행함
-  - 함수형 인터페이스 Function을 파라미터로 받음
-- allOf
-  - 여러 작업들을 동시에 실행하고, 모든 작업 결과에 콜백을 실행함 -> 여러 작업들을 한 번에 Block 할 때 유용
-- anyOf
-  - 여러 작업들 중에서 가장 빨리 끝난 하나의 결과에 콜백을 실행함 -> 하나라도 작업이 완료되고 후속 작업을 실행해야 할 때 유용
+- `allOf()`의 한계: 모든 비동기 작업들의 결합된 결과를 반환하지 않습니다. 즉, **수동으로** 각 비동기 작업들의 결과를 `get()` 메서드 호출로 가져와야 합니다.
+- 다행히도(?) 아래에서 설명할 `join()` 메서드를 통해 가져오는 방법이 있습니다.
 
-## 비동기로 작업한 결과 가져오는 방법 1
-### `get()`: 결과를 기다리는 동안 스레드가 블록된다. (Checked 예외)
+#### 비동기 작업 결합하는 메서드들 정리
+- `thenCompose()`
+  - 두 작업이 이어서 실행하도록 조합하며, **앞선 작업의 결과를 받아서 사용**할 수 있습니다.
+  - 함수형 인터페이스 Function을 파라미터로 받습니다.
+- `thenCombine()`
+  - **두 작업을 독립적으로 실행**하고, 둘 다 완료되었을 때 콜백을 실행합니다.
+  - 함수형 인터페이스 Function을 파라미터로 받습니다.
+- `allOf()`
+  - 여러 작업들을 동시에 실행하고, 모든 작업 결과에 콜백을 실행합니다.
+  - 여러 작업들을 한 번에 Block 할 때 유용합니다.
+- `anyOf()`
+  - 여러 작업들 중에서 가장 빨리 끝난 하나의 결과에 콜백을 실행합니다. 
+  - 하나라도 작업이 완료되고 끝난 작업마다 바로 후속 작업을 실행해야 할 때 유용합니다.
+
+## 2-3. 비동기 작업 실행하기
+### `complete()`
+- 비동기 작업을 완료 상태로 만듭니다. 작업이 완료될 때까지 스레드가 블록됩니다.
+- 작업이 완료되고나서 값을 가져오기 위해선 실행시킨 비동기 작업에 `whenComplete()` 메서드를 사용해야 합니다.
+
 ```java
 public Future<String> calculateAsync() throws InterruptedException {
     CompletableFuture<String> completableFuture = new CompletableFuture<>();
 
     Executors.newCachedThreadPool().submit(() -> {
         Thread.sleep(500);
-        completableFuture.complete("Hello");
+        completableFuture.complete("Hello"); // 비동기 작업인 completableFuture 를 완료 상태가 될 때 까지 기다림. 값을 가져오려면 whenComplete()를 사용.
         return null;
     });
 
     return completableFuture;
 }
 ```
-- `get()` 메서드는 Future 객체가 작업을 완료할 때까지 블록된 상태로 대기하고, 완료되는 순간 Future 객체가 반환한 값을 가져온다.
+### `completeAsync()`
+- 비동기 작업의 스레드를 블록하지 않고 비동기적으로 완료시킵니다.
+- `complete()` 메서드와 마찬가지로 작업이 완료되면 값을 가져오는 `whenComplete()` 메서드로 값을 가져올 수 있습니다.
+
+#### 코드 예시
+```java
+public class CompletableFutureAsyncExample {
+    public static void main(String[] args) {
+        // ExecutorService를 생성하여 CompletableFuture에 사용
+        ExecutorService executorService = Executors.newFixedThreadPool(5);
+
+        // CompletableFuture를 생성하고 ExecutorService를 사용하여 작업을 비동기적으로 완료
+        CompletableFuture<String> future = CompletableFuture.supplyAsync(() -> {
+            // 오랜 시간이 걸리는 작업이라 가정
+            try {
+                Thread.sleep(3000);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+            return "비동기 작업 결과";
+        }, executorService);
+
+        // CompletableFuture의 완료를 기다리지 않고 다른 작업 수행 가능
+
+        // CompletableFuture가 완료되면 결과를 출력
+        future.whenComplete((value, exception) -> {
+            if (exception == null) {
+                System.out.println("완료된 값: " + value);
+            } else {
+                System.err.println("예외 발생: " + exception.getMessage());
+            }
+        });
+
+        // ExecutorService 종료
+        executorService.shutdown();
+    }
+}
+```
+
+
+
+## 2-4. 비동기 작업의 결과 가져오기
+### `get()`
+- 비동기 작업을 실행하고, 작업이 완료될 때까지 스레드가 블록된 상태로 대기하고, 완료되는 순간 비동기 작업이 반환한 값을 가져옵니다.
+- Checked 예외를 던집니다. 반드시 Checked 예외를 처리 해야합니다. (그래서 필요할 때가 아니면 일반적으로 `.join()`을 사용합니다.)
+  - 작업이 완료되기 전에 호출하면 `Checked 예외`인 `InterruptedException` 예외와 `ExcutionException` 예외 2개가 발생합니다.
+  - 지정한 시간 안에 작업이 완료되지 않으면 `Checked 예외`인 `TimeoutException` 예외가 발생합니다.
+
+#### 코드 예시 (`get()`)
 ```java
 Future<String> completableFuture = calculateAsync();
 
@@ -189,33 +243,42 @@ Future<String> completableFuture = calculateAsync();
 String result = completableFuture.get(); // 여기서 블록된 상태로 대기.
 assertEquals("Hello", result);
 ```
-### `completedFuture(T param)`: 미리 만들어진 값을 가져다 쓰기
-- 다른 Future 객체에서 **완료된 값**이나 **정적인 값**을 `CompletableFuture` 객체로 감싸야 할 때 사용한다.
-- 이미 **완료된 값**으로 취급하기 때문에 `get()` 메서드가 블록되지 않고 결과를 바로 받아올 수도 있다.
-  - `completedFuture()` 메서드는 작업이 완료된 Future 객체를 미리 만들어 놓는다고 이해 할 수도 있다.
-```java
-Future<String> completableFuture = 
-  CompletableFuture.completedFuture("Hello");
 
-// ...
+### `join()`
+- 결과를 기다리는 동안 스레드가 블록됩니다.
+- `Unchecked 예외`를 던지기 때문에 아래에 설명할 `get()`과 달리 예외처리를 하지 않아도 된다는 장점이 있습니다.
+- Stream API에서 `.map()`에 전달하여 여러 비동기 작업의 결과들을 가져올 때 사용할 수 있습니다.
 
-String result = completableFuture.get();
-assertEquals("Hello", result);
-```
-
-## 비동기로 작업한 결과 가져오는 방법 2
-### `join()`: 결과를 기다리는 동안 스레드가 블록된다. 여러 Future 객체의 결과 가져올 때 사용할 수 있다. (Unchecked 예외)
+#### 코드 예시 (`join()`)
 ```java
 String combined = Stream.of(future1, future2, future3)
-  .map(CompletableFuture::join)
-  .collect(Collectors.joining(" "));
+        .map(CompletableFuture::join) // 여러 비동기 작업들을 실행합니다.
+        .collect(Collectors.joining(" "));
 
 assertEquals("Hello Beautiful World", combined);
 ```
-- `join()` 메서드는 Future가 정상적으로 완료되지 않는 경우 **확인되지 않은 예외**를 발생시킨다.
-- `get()` 메서드처럼 스레드가 실행될 때 블록된다. 하지만, `InterruptedException`은 발생하지 않기 때문에 `get()` 메서드보다 예외 처리 부분에서 **보다 간결하게** 처리 할 수 있다. (특정 시간 내에 작업 완료를 못했다고`TimeoutException`도 발생하지 않는다) (편하다)
-- 참고로 `get()` 메서드는 작업이 완료되지 않은 상태에서 호출하면 `InterruptedException` 예외와 `ExcutionException` 예외 2개가 발생해서 예외 처리가 귀찮아 질 수 있다. 특히, 특정 시간 내에 완료가 안되면 `TimeoutException`도 발생한다. (귀찮아진다)
+- `join()` 메서드는 비동기 작업이 정상적으로 완료되지 않는 경우 **Unchecked 예외**를 발생시킵니다.
+- `get()` 메서드처럼 스레드가 실행될 때 블록됩니다.
+- 하지만, `InterruptedException`은 발생하지 않기 때문에 `get()` 메서드보다 예외 처리 부분에서 **보다 간결하게** 처리 할 수 있습니다.
+- 또한, 특정 시간 내에 작업 완료를 못했다고`TimeoutException`도 발생하지 않습니다
+
+### `completedFuture(T param)`
+- 다른 비동기 작업에서 **완료된 값**이나 **정적인 값**을 다시 `CompletableFuture` 객체로 감싸야 할 때 사용합니다.
+- 이미 **완료된 값**으로 취급하기 때문에 `get()` 메서드가 블록되지 않고 결과를 바로 받아올 수 있게 됩니다.
+  - `completedFuture()` 메서드는 작업이 완료된 Future 객체를 미리 만들어 놓는다고 이해 할 수도 있습니다.
+
+#### 코드 예시 (`completedFuture(T param)`)
+```java
+Future<String> completableFuture = CompletableFuture.completedFuture("Hello");  // "Hello"를 Future 객체로 만들기 위해 감싼다.
+
+// ...
+
+String result = completableFuture.get(); // 이미 완료된 값이기 때문에 블록이 되지 않고 바로 가져온다.
+assertEquals("Hello", result);
+```
+
 ---
+
 ## 비동기 작업 중 발생한 예외 처리를 하는 방법
 ### 방법 1: `handle()`, `handleAsync()`
 - Future 객체의 코드 블럭에 직접 작성하는 방법 (특수한 경우에 사용)
