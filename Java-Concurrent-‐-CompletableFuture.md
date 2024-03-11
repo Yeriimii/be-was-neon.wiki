@@ -1,45 +1,65 @@
 # CompletableFuture
 - Java 8 Concurrency API 개선 사항으로 도입 되었습니다.
 - concurrent 패키지에 있는 `CompletableFuture` 는 크게
-  1. 비동기 계산 단계를 구성
+  1. 비동기 작업을 구성
   2. 결합 및 실행
   3. 오류 처리
   
   세 가지 작업에 대한 50여가지 메서드를 이용해서 구현할 수 있습니다.
   이 위키는 몇가지 메서드에 대해서만 사용법을 알아보는 예시가 있습니다.
   
-## 비동기 작업 만들기: 람다를 이용해서 간단하게 Future 객체 만들기
-### `runAsync(Runnable r)` 또는 `supplyAsync(Supplier s)` 사용
-- runAsync(): 반환값이 없다.
-- supplyAsync(): 반환값이 있다.
-- 두 번째 인자로 `Excutor`를 지정할 수 있다.
+---
+
+# 1. 비동기 작업 구성하기
+## 람다를 이용해서 간단하게 Future 객체 만들기
+### `runAsync(Runnable r)`
+- 반환값이 없는 비동기 작업을 만들 때 사용합니다.
+- `Runnable` 구현체를 람다로 전달할 수 있습니다.
+- 두 번째 인자로 `Excutor`를 지정할 수 있습니다.
+### `supplyAsync(Supplier s)`
+- 반환값이 존재하는 비동기 작업을 만들 때 사용합니다.
+- `Supplier` 구현체를 람다로 전달할 수 있습니다.
+- 두 번째 인자로 `Excutor`를 지정할 수 있습니다.
+### 사용 예시(`supplyAsync()`)
 ```java
-CompletableFuture<String> future
-  = CompletableFuture.supplyAsync(() -> "Hello");
+CompletableFuture<String> future = CompletableFuture.supplyAsync(() -> "Hello");
 
 // ...
 
 assertEquals("Hello", future.get());
 ```
-### 커스텀 Excutor 생성하기
-#### ExecutorService를 생성하는 팩토리 메서드들 정리
-- 사용 예시: `ExecutorService executor = Executors.newFixedThreadPool(5);`
-- newFixedThreadPool
-  - 고정된 개수의 스레드를 가지는 스레드 풀을 생성합니다. 이 스레드 풀은 작업 큐에 대기 중인 작업을 가용한 스레드에 할당하여 병렬로 실행할 수 있습니다.
+## 잠깐! Excutor가 뭐야?
+- Executor는 Java에서 다중 스레드 및 비동기 작업을 관리하는 인터페이스입니다.
+- 주로 java.util.concurrent 패키지에서 제공됩니다.
+- 스레드 풀(thread pool)을 효과적으로 사용하고 스레드 생성 및 관리를 추상화하여 개발자가 간편하게 다양한 작업을 실행할 수 있도록 도와줍니다.
+
+### Java에서 제공하는 인터페이스 Excutor의 구현체들 (ExecutorService를 생성하는 팩토리 메서드들)
+- 사용 예시
+  ```java
+  ExecutorService executor = Executors.newFixedThreadPool(5); // 5개의 고정된 스레드 풀 생성
+  ```
+#### `Excutors.newFixedThreadPool`
+  - 고정된 개수의 스레드를 가지는 스레드 풀을 생성합니다.
+  - 이 스레드 풀은 작업 큐에 대기 중인 작업을 가용한 스레드에 할당하여 병렬로 실행할 수 있습니다.
   - 크기가 고정되어 있어서 스레드의 수가 고정되어 있기 때문에 스레드를 계속해서 생성하고 소멸시키는 비용이 들지 않습니다.
-- newCachedThreadPool
-  - 필요에 따라 스레드를 생성하고 재사용하는 스레드 풀을 생성합니다. 스레드가 더 이상 필요하지 않으면 일정 시간 동안 유지된 후에 종료됩니다.
+#### `Excutors.newCachedThreadPool`
+  - 필요에 따라 스레드를 생성하고 재사용하는 스레드 풀을 생성합니다.
+  - 스레드가 더 이상 필요하지 않으면 일정 시간 동안 유지된 후에 종료됩니다.
   - 작업 부하가 가변적일 때 유용하며, 쓰레드의 동적인 생성 및 소멸이 가능하므로 자원 사용을 효율적으로 할 수 있습니다.
-- newSingleThreadExecutor
+#### `Excutors.newSingleThreadExecutor`
   - 하나의 스레드만 있는 스레드 풀을 생성합니다. 큐에 쌓인 작업을 하나씩 차례로 실행합니다.
   - 큐에 쌓인 작업을 하나씩 차례로 실행하므로 순차적으로 처리해야 하는 경우에 사용됩니다. 스레드를 사용한 작업을 직렬화하고 싶을 때 유용합니다.
-- newScheduledThreadPool
-  - 주기적인 작업을 예약할 수 있는 스레드 풀을 생성합니다. 특정 시간에 작업을 실행하거나 주기적으로 반복 작업을 예약할 수 있습니다.
+#### `Excutors.newScheduledThreadPool`
+  - 주기적인 작업을 예약할 수 있는 스레드 풀을 생성합니다.
+  - 특정 시간에 작업을 실행하거나 주기적으로 반복 작업을 예약할 수 있습니다.
   - 예약된 작업을 지정된 시간에 실행하는 스케줄링이 필요한 경우에 사용됩니다.
-- newWorkStealingPool
-  - Work-Stealing 알고리즘을 사용하는 스레드 풀을 생성합니다. 각 스레드는 자신의 큐뿐만 아니라 다른 스레드의 큐에서도 작업을 훔쳐와 실행할 수 있습니다.
+#### `Excutors.newWorkStealingPool`
+  - Work-Stealing 알고리즘을 사용하는 스레드 풀을 생성합니다.
+  - 각 스레드는 자신의 큐뿐만 아니라 다른 스레드의 큐에서도 작업을 훔쳐와 실행할 수 있습니다.
   - 효율적인 작업 분배와 병렬성을 높일 수 있는 특징이 있습니다. 주로 CPU 집약적인 작업에 사용됩니다.
+
 ---
+
 ## 비동기 작업 콜백받기
 ### `thenApply(Function f)`, `thenAccept(Consumer c)`, `thenRun(Runnable r)`: 비동기적으로 작업들을 연결하기
 - thenApply(): 반환 값을 받아서 다른 값을 반환 (Function)
