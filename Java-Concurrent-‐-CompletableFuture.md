@@ -225,8 +225,6 @@ public class CompletableFutureAsyncExample {
 }
 ```
 
-
-
 ## 2-4. 비동기 작업의 결과 가져오기
 ### `get()`
 - 비동기 작업을 실행하고, 작업이 완료될 때까지 스레드가 블록된 상태로 대기하고, 완료되는 순간 비동기 작업이 반환한 값을 가져옵니다.
@@ -279,11 +277,13 @@ assertEquals("Hello", result);
 
 ---
 
+# 3. 오류(예외) 처리하기
 ## 비동기 작업 중 발생한 예외 처리를 하는 방법
 ### 방법 1: `handle()`, `handleAsync()`
-- Future 객체의 코드 블럭에 직접 작성하는 방법 (특수한 경우에 사용)
-- Future 객체 내부에 예외 처리 코드를 직접 입력할 수 있다.
-- 단점으로 Future 객체가 무슨 일을 하는지 알아보기가 힘들어진다.
+- 비동기 작업(Future 객체)의 내부에 예외 처리 코드를 직접 작성하는 방법입니다.
+- 단점은 코드가 길어져 비동기 작업이 무슨 일을 하는지 알아보기가 힘들어집니다.
+
+#### 사용 예시 (`handle()`)
 ```java
 String name = null;
 
@@ -292,54 +292,48 @@ String name = null;
 CompletableFuture<String> completableFuture  
   =  CompletableFuture.supplyAsync(() -> {
       if (name == null) {
-          throw new RuntimeException("Computation error!");
+          throw new RuntimeException("Computation error!"); // 비동기 작업에서 예외 처리 코드 직접 작성
       }
       return "Hello, " + name;
-  }).handle((s, t) -> s != null ? s : "Hello, Stranger!");
+  }).handle((s, t) -> s != null ? s : "Hello, Stranger!"); // handle() 메서드 내에 BiFunction을 전달
 
 assertEquals("Hello, Stranger!", completableFuture.get());
 ```
-### 방법 2: 
-#### `completeExceptionally(new Exception(...))`, `exceptionally(Function<Exception, ?> ...)`
-- 별도의 Exception을 전달하는 방법
-- `exceptionally()`: Functional 인터페이스를 전달해서 예외 처리
-- `completeExceptionally()`: Exception 자체를 전달해서 예외 처리
-- 장점으로 비동기 Future 객체가 무슨 일을 하는지 명확해진다. 이 방법을 사용하자.
+### 방법 2: `exceptionally(Function<Exception, ?> ...)`, `completeExceptionally(new Exception(...))`
+- 별도의 Exception을 전달하는 방법입니다.
+- `exceptionally()`: Functional 인터페이스를 전달해서 예외 처리 합니다.
+- `completeExceptionally()`: Exception 자체를 전달해서 예외 처리 합니다.
+- 장점은 비동기 작업이 무슨 일을 하는지 비교적 보기 편해집니다. (이 방법을 사용합시다)
+
+#### 사용 예시 (`completeExceptionally()`)
 ```java
 CompletableFuture<String> completableFuture = new CompletableFuture<>();
 
 // ...
 
 completableFuture.completeExceptionally(
-  new RuntimeException("Calculation failed!"));
+  new RuntimeException("Calculation failed!")); // 예외 직접 전달
 
 // ...
 
-completableFuture.get(); // ExecutionException
+completableFuture.get(); // 전달한 ExecutionException 발생
 ```
----
-## TimeOut 사용하기
--  지정된 시간이 지나도 작업이 완료되지 않으면 `TimeoutException`이 발생한다.
-### `orTimeout()`: 기본값을 설정할 수 없다
+
+## `TimeOut` 잘 활용하기
+- 지정된 시간이 지나도 작업이 완료되지 않으면 `TimeoutException`이 발생합니다.
+
+### `orTimeout()`: 기본값을 설정할 수 없습니다.
+#### 사용 예시(`orTimeout()`)
 ```java
 CompletableFuture.supplyAsync(() -> {
     ...
-}).orTimeout(3, TimeUnit.SECONDS);
+}).orTimeout(3, TimeUnit.SECONDS); // orTimeout()으로 작업을 완료할 최대 시간을 지정
 ```
-### `completeOnTimeout()`: 기본값을 설정할 수 있다
+
+### `completeOnTimeout()`: 지정한 시간 내에 작업을 완료하지 못했을 때 반환할 기본값을 설정할 수 있습니다.
+#### 사용 예시 (`completeOnTimeout()`)
 ```java
 CompletableFuture.supplyAsync(() -> {
     ...
-}).completeOnTimeout(DEFAULT_VALUE, 3, TimeUnit.SECONDS);
+}).completeOnTimeout(DEFAULT_VALUE, 3, TimeUnit.SECONDS); // 지정한 시간 안에 작업을 완료하지 못하면 DEFAULT_VALUE 를 반환한다.
 ```
-
-
-
-
-#### 참고자료
-- https://recordsoflife.tistory.com/1469 
-- https://mangkyu.tistory.com/263
-- https://wbluke.tistory.com/50
-- https://umanking.github.io/2020/10/15/java-completable-future/#google_vignette
-- https://stackoverflow.com/questions/43019126/completablefuture-thenapply-vs-thencompose
-- https://umanking.github.io/2020/10/15/java-completable-future/#google_vignette
