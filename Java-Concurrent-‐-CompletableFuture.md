@@ -12,15 +12,15 @@
 
 # 1. 비동기 작업 구성하기
 ## 람다를 이용해서 간단하게 Future 객체 만들기
-### `runAsync(Runnable r)`
+#### `runAsync(Runnable r)`
 - 반환값이 없는 비동기 작업을 만들 때 사용합니다.
 - `Runnable` 구현체를 람다로 전달할 수 있습니다.
 - 두 번째 인자로 `Excutor`를 지정할 수 있습니다.
-### `supplyAsync(Supplier s)`
+#### `supplyAsync(Supplier s)`
 - 반환값이 존재하는 비동기 작업을 만들 때 사용합니다.
 - `Supplier` 구현체를 람다로 전달할 수 있습니다.
 - 두 번째 인자로 `Excutor`를 지정할 수 있습니다.
-### 사용 예시(`supplyAsync()`)
+#### 사용 예시(`supplyAsync()`)
 ```java
 CompletableFuture<String> future = CompletableFuture.supplyAsync(() -> "Hello");
 
@@ -33,7 +33,7 @@ assertEquals("Hello", future.get());
 - 주로 java.util.concurrent 패키지에서 제공됩니다.
 - 스레드 풀(thread pool)을 효과적으로 사용하고 스레드 생성 및 관리를 추상화하여 개발자가 간편하게 다양한 작업을 실행할 수 있도록 도와줍니다.
 
-### Java에서 제공하는 인터페이스 Excutor의 구현체들 (ExecutorService를 생성하는 팩토리 메서드들)
+## Java에서 제공하는 인터페이스 Excutor의 구현체들 (ExecutorService를 생성하는 팩토리 메서드들)
 - 사용 예시
   ```java
   ExecutorService executor = Executors.newFixedThreadPool(5); // 5개의 고정된 스레드 풀 생성
@@ -60,77 +60,86 @@ assertEquals("Hello", future.get());
 
 ---
 
-## 비동기 작업 콜백받기
-### `thenApply(Function f)`, `thenAccept(Consumer c)`, `thenRun(Runnable r)`: 비동기적으로 작업들을 연결하기
-- thenApply(): 반환 값을 받아서 다른 값을 반환 (Function)
-- thenAccept(): 반환 값을 받아 처리하고 값을 반환하지 않음 (Consumer)
-- thenRun(): 반환 값을 받지 않고 다른 작업을 실행함 (Runnable)
+# 2. 비동기 작업들 결합하기
+## 2-1. 비동기 작업 콜백받기: 비동기적으로 작업들(Future들)을 연결하기
+### `thenApply(Function f)`
+- `이전 작업`의 반환 값을 `다음 작업`에서 처리하고, 다른 값을 반환합니다. (함수형 인터페이스 Function을 전달)
+### `thenAccept(Consumer c)`
+- `이전 작업`의 반환 값을 `다음 작업`에서 처리하고, 값을 반환하지 않습니다. (함수형 인터페이스 Consumer을 전달)
+### `thenRun(Runnable r)`
+- `이전 작업`에서 반환 값을 받지 않고, `다음 작업`에서 다른 작업을 실행합니다. (함수형 인터페이스 Runnable을 전달)
+### 사용 예시 (`thenApply()`)
 ```java
-CompletableFuture<String> completableFuture
-  = CompletableFuture.supplyAsync(() -> "Hello");
+CompletableFuture<String> completableFuture = CompletableFuture.supplyAsync(() -> "Hello");
 
-CompletableFuture<String> future = completableFuture
-  .thenApply(s -> s + " World");
+CompletableFuture<String> future = completableFuture.thenApply(s -> s + " World"); // Function<String, String>
 
 assertEquals("Hello World", future.get());
 ```
-- "Hello"를 생성하는 Future 객체를 계산한 다음에(thenApply) 계산 결과에 다른 Future 객체를 계산한다.
-- 결과를 기다리는 부분은 암묵적으로 동기적으로 동적하기 때문에 다른 Future 객체에서 `get()`을 추가로 호출하지 않아도 결과를 넘겨 받는다.
+#### 코드 설명
+- line 1: "Hello"를 생성하는 Future 객체를 계산한 다음에(thenApply) 계산 결과에 다른 Future 객체를 계산한다.
+- line 3: 결과를 기다리는 부분은 암묵적으로 동기적으로 동작하기 때문에 `다음 작업`에 해당하는 Future 객체에서 `get()`을 추가로 호출하지 않아도 `이전 작업`의 결과를 넘겨 받는다.
 
-### `thenApplyAsync()`: `thenApply()`와 똑같지만..
-#### 1) 커스텀 ThreadPool을 지정해줘도 `thenApply()` 같이 후속 작업이 붙으면 새로운 스레드(ForkJoinPool의 스레드)가 처리한다.
-#### 2) 명시적으로 `get()` 메서드를 호출해야 한다.
-- 다음 Future 객체에서 결과를 받는 부분을 `get()` 메서드로 명시적으로 호출해야 한다
-- 아래에 작성된 `handle()`, `thenCompose()`, `thenCombine()` 메서드도 `Async` suffix가 붙으면 동일하게 `get()` 메서드를 명시적으로 호출해줘야 한다. (값을 사용하는게 아니면 호출하지 않아도 된다.)
+### 접미사로 `~Async()`가 붙은 메서드들 (ex. `thenApplyAsync()`)
+- 1) 커스텀 ThreadPool을 지정해줘도 `thenApply()` 같이 후속 작업이 붙으면 새로운 스레드(`ForkJoinPool`의 스레드)가 처리합니다.
+- 2) 명시적으로 `get()` 메서드를 호출해야 합니다.
+  - `다음 작업`에 해당하는 Future 객체에서 `이전 작업`의 결과를 받으려면 `get()` 메서드를 명시적으로 호출해야 합니다.
+- 1), 2) 내용은 위키 글 하단에 작성된 `handle()`, `thenCompose()`, `thenCombine()` 메서드에 대해서도 `~Async` 접미사가 붙으면 동일하게 적용됩니다.
+
+### 사용 예시(~Async()가 붙은 메서드: `ForkJoinPool`의 스레드가 처리)
 ```java
-CompletableFuture<String> completableFuture  
-  = CompletableFuture.supplyAsync(() -> "Hello");
+// `이전 작업`에서 excutor 지정. 해당 작업은 excutor의 스레드 풀에서 어느 한 스레드에서 처리 된다. 
+CompletableFuture<String> completableFuture = CompletableFuture.supplyAsync(() -> "Hello", excutor);
 
-CompletableFuture<String> future = completableFuture
-  .thenApplyAsync(s -> s + " World");
+// 하지만 `다음 작업`은 excutor의 스레드 풀에 있는 스레드에서 처리하지 않고 `ForkJoinPool`의 스레드에서 처리된다. 
+CompletableFuture<String> future = completableFuture.thenApplyAsync(s -> s + " World", excutor);
 
 assertEquals("Hello World", future.get());
 ```
+
 ---
-## 비동기 작업 조합하기: Future 객체 간의 계산 순서 정하기
+
+## 2-2. 비동기 작업 결합하기 (비동기 작업 간의 계산 순서 정하기)
 ### `thenCompose()`
+- `이전 작업` = A
+- `다음 작업` = B
+- `A.thenCompse(B)` 처럼 메서드 체인을 통해 `이전 작업 A`의 계산 결과를 `다음 작업 B`가 이어받아 비동기로 처리할 수 있습니다.
+- 단, `다음 작업 B`는 새로운 CompletableStage 형태로 전달해야 합니다. (람다를 이용)
+
+#### 사용 예시
 ```java
-CompletableFuture<String> completableFuture 
-  = CompletableFuture.supplyAsync(() -> "Hello")
-    .thenCompose(s -> CompletableFuture.supplyAsync(() -> s + " World"));
+CompletableFuture<String> completableFuture = CompletableFuture.supplyAsync(() -> "Hello")
+        .thenCompose(s -> CompletableFuture.supplyAsync(() -> s + " World"));
 
 assertEquals("Hello World", completableFuture.get());
 ```
-- FutureA 객체와 FutureB를 `thenCompse()` 메서드 체인을 통해 계산들을 결합할 수 있다
 
 ### `thenApply()` vs `thenCompose()`의 차이점
-- thenApply(): map과 비슷한 역할
+- `thenApply()`는 결과를 변환하고, `thenCompose()`는 중첩된 CompletableFuture를 **펼쳐서** 새로운 계산을 수행합니다.
+- `thenApply()`: Stream API에서 `.map()`과 비슷한 역할을 하는 것으로 비유할 수 있습니다.
   역할: thenApply() 메서드는 이전 단계의 결과를 가지고 비동기적으로 변환 작업을 수행합니다. 반환된 CompletableFuture는 **변환된 결과를 포함**하게 됩니다.
   ```java
   CompletableFuture<String> future = CompletableFuture.supplyAsync(() -> "Hello")
-    .thenApply(s -> s + " World")
-    .thenApply(String::toUpperCase);
+          .thenApply(s -> s + " World")
+          .thenApply(String::toUpperCase);
   ```
-- thenCompose(): flatMap과 비슷한 역할
+- `thenCompose()`: Stream API에서 `.flatMap()`과 비슷한 역할을 하는 것으로 비유할 수 있습니다.
   역할: thenCompose() 메서드는 이전 단계의 결과를 가지고 비동기적으로 **다른 CompletableFuture를 생성하는 함수를 적용**합니다. 결과적으로 중첩된 CompletableFuture가 생성되는데, 이는 **펼쳐진(flattened) 형태**를 가지게 됩니다.
   ```java
   CompletableFuture<String> future = CompletableFuture.supplyAsync(() -> "Hello")
-    .thenCompose(s -> CompletableFuture.supplyAsync(() -> s + " World"))
-    .thenCompose(String::toUpperCase);
+          .thenCompose(s -> CompletableFuture.supplyAsync(() -> s + " World"))
+          .thenCompose(String::toUpperCase);
   ```
-- thenApply()는 결과를 변환하고, thenCompose()는 중첩된 CompletableFuture를 펼쳐서 새로운 계산을 수행합니다.
 
-### `allOf()` : 여러 Future의 결과가 완료될 때까지 기다림
+### `allOf()`
+- 여러 비동기 작업들의 결과가 완료될 때까지 블록된 상태로 기다렸다 결과를 취합합니다.
 ```java
-CompletableFuture<String> future1  
-  = CompletableFuture.supplyAsync(() -> "Hello");
-CompletableFuture<String> future2  
-  = CompletableFuture.supplyAsync(() -> "Beautiful");
-CompletableFuture<String> future3  
-  = CompletableFuture.supplyAsync(() -> "World");
+CompletableFuture<String> future1 = CompletableFuture.supplyAsync(() -> "Hello");
+CompletableFuture<String> future2 = CompletableFuture.supplyAsync(() -> "Beautiful");
+CompletableFuture<String> future3 = CompletableFuture.supplyAsync(() -> "World");
 
-CompletableFuture<Void> combinedFuture 
-  = CompletableFuture.allOf(future1, future2, future3);
+// 여러 비동기 작업들을 하나로 묶는다.
+CompletableFuture<Void> combinedFuture = CompletableFuture.allOf(future1, future2, future3);
 
 // ...
 
