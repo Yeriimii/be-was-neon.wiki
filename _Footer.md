@@ -1,4 +1,7 @@
 ## 참고자료
+### HTTP
+- https://datatracker.ietf.org/doc/html/rfc2616
+
 ### 비동기 API
 - https://recordsoflife.tistory.com/1469 
 - https://mangkyu.tistory.com/263
