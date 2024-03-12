@@ -36,6 +36,7 @@
     - 4xx: Client Error - 클라이언트 요청 오류
     - 5xx: Server Error - 서버 내부 오류
   - Reason-Phrase : 상태 코드에 대한 간단한 텍스트 설명을 제공
+- HTTP message body : 실제 전송할 데이터. HTML 문서, 이미지, 영상, JSON 등 byte로 표현할 수 있는 모든 데이터를 전송할 수 있다
 
 ## HTTP METHOD : 서버에게 수행해야 할 동작을 지정
 ### GET
