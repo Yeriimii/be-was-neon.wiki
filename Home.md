@@ -10,6 +10,18 @@
   - 포트
   - TCP/IP
 
+- Java 동시성
+  - CompletableFuture
+  - 동시성 자료구조
+    - ConcurrentHashMap
+    - AtomicLong
+
+- Gradle
+  - Gradle 설치
+  - Gradle 프로젝트 설정
+  - Gradle 테스트
+  - Gradle 빌드
+
 # 학습 기록 목차
 - [HTTP 프로토콜](https://github.com/Yeriimii/be-was-neon/wiki/HTTP)
 - [비동기 API - CompletableFuture](https://github.com/Yeriimii/be-was-neon/wiki/Java-Concurrent-%E2%80%90-CompletableFuture)
