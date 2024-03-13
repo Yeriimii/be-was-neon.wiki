@@ -11,4 +11,5 @@
   - TCP/IP
 
 # 학습 기록 목차
+- [HTTP 프로토콜](https://github.com/Yeriimii/be-was-neon/wiki/HTTP)
 - [비동기 API - CompletableFuture](https://github.com/Yeriimii/be-was-neon/wiki/Java-Concurrent-%E2%80%90-CompletableFuture)
