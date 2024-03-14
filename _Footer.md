@@ -9,3 +9,9 @@
 - https://umanking.github.io/2020/10/15/java-completable-future/#google_vignette
 - https://stackoverflow.com/questions/43019126/completablefuture-thenapply-vs-thencompose
 - https://umanking.github.io/2020/10/15/java-completable-future/#google_vignette
+
+## 네트워크
+- https://kadosholy.tistory.com/125
+- https://shg-engineer.tistory.com/21
+- https://www.daleseo.com/what-is-a-socket/
+- https://www.ibm.com/docs/ko/i/7.3?topic=programming-how-sockets-work
