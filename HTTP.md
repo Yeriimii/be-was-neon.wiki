@@ -38,7 +38,7 @@
   - Reason-Phrase : 상태 코드에 대한 간단한 텍스트 설명을 제공
 - response-header : 캐시에 사용되는 Age, ETag 등을 지정할 수 있다
 - entity-header : Content-Type, Content-Length, Last-Modified 등을 지정할 수 있다
-- message body : 실제 전송할 데이터. HTML 문서, 이미지, 영상, JSON 등 byte로 표현할 수 있는 모든 데이터를 전송할 수 있다
+- message body : 실제 전송할 데이터. HTML 문서, 이미지, 영상, JSON 등 byte로 표현할 수 있는 모든 데이터를 전송할 수 있다. [RFC 7230](https://datatracker.ietf.org/doc/html/rfc7230#section-2.1)에 따르면 마지막에 `CRLF`를 추가해야 한다.
 
 ## HTTP METHOD : 서버에게 수행해야 할 동작을 지정
 ### GET
