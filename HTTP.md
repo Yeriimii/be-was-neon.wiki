@@ -40,6 +40,28 @@
 - entity-header : Content-Type, Content-Length, Last-Modified 등을 지정할 수 있다
 - message body : 실제 전송할 데이터. HTML 문서, 이미지, 영상, JSON 등 byte로 표현할 수 있는 모든 데이터를 전송할 수 있다. [RFC 7230](https://datatracker.ietf.org/doc/html/rfc7230#section-2.1)에 따르면 마지막에 `CRLF`를 추가해야 한다.
 
+- Date 날짜 형식([RFC 7231](https://datatracker.ietf.org/doc/html/rfc7231#section-7.1.1.1)) :
+```java
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.TimeZone;
+
+public class Main {
+    public static void main(String[] args) {
+        // 현재 날짜와 시간을 가져오기
+        Date currentDate = new Date();
+
+        // SimpleDateFormat을 사용하여 Date를 HTTP 날짜 형식으로 변환
+        SimpleDateFormat dateFormat = new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z");
+        dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
+        String formattedDate = dateFormat.format(currentDate);
+
+        // HTTP 응답 헤더에 Date 부분 출력
+        System.out.println("Date: " + formattedDate);
+    }
+}
+```
+
 ## HTTP METHOD : 서버에게 수행해야 할 동작을 지정
 ### GET
 - 리소스 조회
