@@ -24,4 +24,5 @@
 
 # 학습 기록 목차
 - [HTTP 프로토콜](https://github.com/Yeriimii/be-was-neon/wiki/HTTP)
+- [네트워크(포트, 소켓, TCP/IP)](https://github.com/Yeriimii/be-was-neon/wiki/%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC)
 - [비동기 API - CompletableFuture](https://github.com/Yeriimii/be-was-neon/wiki/Java-Concurrent-%E2%80%90-CompletableFuture)
