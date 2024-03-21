@@ -6,6 +6,9 @@
 - https://developer.mozilla.org/ko/docs/Web/HTTP/Cookies
 - https://developer.mozilla.org/ko/docs/Web/HTTP/Headers/Cookie
 - https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie
+- https://studynin.tistory.com/39
+- https://kg-dlife.tistory.com/206
+- https://hahahoho5915.tistory.com/32
 
 ### 비동기 API
 - https://recordsoflife.tistory.com/1469 
