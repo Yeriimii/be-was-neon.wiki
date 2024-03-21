@@ -26,3 +26,6 @@
 - https://sujinnaljin.medium.com/socket-java-socket-%ED%86%B5%EC%8B%A0-d5b5a27a50a0
 - https://ittrue.tistory.com/185
 - https://sangbeomkim.tistory.com/101
+
+### Gradle
+- https://docs.gradle.org/current/userguide/gradle_wrapper_basics.html
