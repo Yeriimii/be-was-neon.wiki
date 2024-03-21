@@ -292,3 +292,15 @@ plugins {
 }
 ```
 - Spring Boot 플러그인은 Gradle 에서 Spring Boot를 지원한다.
+
+---
+
+## 실행용 JAR 배포
+```groovy
+jar {
+    manifest {
+        attributes 'Main-Class': 'gradle_test.App'
+    }
+}
+```
+- `Main-Class` 속성: 프로그램 실행의 엔트리 포인트가 되는 Main 클래스의 경로
