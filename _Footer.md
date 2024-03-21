@@ -29,6 +29,7 @@
 - https://hojunking.tistory.com/106
 - https://velog.io/@averycode/네트워크-TCPUDP와-3-Way-Handshake4-Way-Handshake
 - https://sh-safer.tistory.com/146
+- https://jeongkyun-it.tistory.com/180#google_vignette
 
 ### Gradle
 - https://docs.gradle.org/current/userguide/gradle_wrapper_basics.html
