@@ -30,3 +30,4 @@
 ### Gradle
 - https://docs.gradle.org/current/userguide/gradle_wrapper_basics.html
 - [Gradle 이해하기: 초보자를 위한 완벽한 가이드](https://hmdev.vercel.app/Gradle-%EC%9D%B4%ED%95%B4%ED%95%98%EA%B8%B0:-%EC%B4%88%EB%B3%B4%EC%9E%90%EB%A5%BC-%EC%9C%84%ED%95%9C-%EC%99%84%EB%B2%BD%ED%95%9C-%EA%B0%80%EC%9D%B4%EB%93%9C)
+- https://blog.naver.com/sssang97/222071209017
