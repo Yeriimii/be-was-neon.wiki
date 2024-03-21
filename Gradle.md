@@ -137,5 +137,82 @@ application {
 ## 종속성 관리 기본 사항
 - Gradle의 종속성 관리는 프로젝트 빌드에 필요한 외부 종속성(JAR, 플러그인, 라이브러리, 소스 코드 등)을 자동으로 해결한다.
 
-### 
+### Dependencies 선언하기
+- 프로젝트의 종속성을 추가하려면 `build.gradle` 파일의 종속성 블록에 선언하면 된다.
+- 예시
+```kotlin
+plugins {
+   alias(libs.plugins.android.application)  1️⃣
+}
 
+dependencies {
+    // Dependency on a remote binary to compile and run the code
+    implementation(libs.google.material)    2️⃣
+
+    // Dependency on a remote binary to compile and run the test code
+    testImplementation(libs.mockito.core)   3️⃣
+}
+```
+1️⃣ Android 앱 빌드와 관련된 여러 기능을 추가하는 Android Gradle 플러그인을 이 프로젝트에 적용
+2️⃣ 프로젝트에 Material 종속성을 추가
+3️⃣ 프로젝트에 Mockito 종속성을 추가
+
+---
+
+## 작업(task) 기본 사항
+- 작업(task)은 JAR 생성, Javadoc 생성, 리포지토리에 아카이브 게시 등 빌드가 수행하는 독립적인 작업 단위를 말한다.
+- `build` 명령어나 프로젝트 디렉토리에서 `./gradlew` 래퍼를 호출해서 작업을 실행한다.
+```zsh
+./gradlew build
+```
+
+### 사용가능한 작업(task)
+- 프로젝트에서 실행할 수 있는 모든 작업은 Gradle 플러그인과 빌드 스크립트(build.gradle)에서 제공된다.
+- 터미널에서 다음 명령을 실행하면 `프로젝트에서 사용가능한 모든 작업`을 나열한다.
+  ```zsh
+  ./gradlew tasks
+  ```
+
+### 작업 실행
+- 작업은 `run` 명령어를 통해 실행한다.
+  ```zsh
+  $ ./gradlew run
+
+  > Task :app:compileJava
+  > Task :app:processResources NO-SOURCE
+  > Task :app:classes
+
+  > Task :app:run
+  Hello World!
+
+  BUILD SUCCESSFUL in 904ms
+  2 actionable tasks: 2 executed
+  ```
+- 작업을 실행하기 위해 다른 작업을 먼저 실행해야 할 수 있다.
+  예를 들면 `build` 작업을 수행하기 위해 `complieJava` 작업이 먼저 실행된다.
+
+---
+
+## 플러그인
+- Java 코드 컴파일 기능 같은 대부분의 기능은 플러그인에 의해 추가된다.
+- 예를 들면
+  - Spring Boot Gradle 플러그인은 org.springframework.bootSpring Boot 지원을 제공합니다.
+  - Google 서비스 Gradle 플러그인은 com.google.gms:google-servicesAndroid 애플리케이션에서 Google API 및 Firebase 서비스를 활성화합니다.
+
+### 핵심 플러그인
+- `java` 같은 플러그인은 Gradle 핵심 플러그인 중 하나다.
+```kotlin
+plugins {
+    id("java")
+}
+```
+- `java` 플러그인은 테스트 및 번들링 기능과 함께 Java 컴파일을 프로젝트에 추가한다.
+
+### 커뮤니티 플러그인
+- Spring Boot Gradle 같은 플러그인은 커뮤니티 플러그인에 해당한다.
+```kotlin
+plugins {
+    id("org.springframework.boot") version "3.1.5"
+}
+```
+- Spring Boot 플러그인은 Gradle 에서 Spring Boot를 지원한다.
