@@ -8,8 +8,4 @@
 
 # WAS 2 주간 학습 목표
 - [쿠키와 세션, 토큰](https://github.com/Yeriimii/be-was-neon/wiki/Cookie%EC%99%80-Session)
-- Gradle
-  - Gradle 설치
-  - Gradle 프로젝트 설정
-  - Gradle 테스트
-  - Gradle 빌드
+- [Gradle](https://github.com/Yeriimii/be-was-neon/wiki/Gradle)
