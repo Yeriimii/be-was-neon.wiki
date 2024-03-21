@@ -2,6 +2,11 @@
 ### HTTP
 - https://datatracker.ietf.org/doc/html/rfc2616
 
+### 쿠키와 세션
+- https://developer.mozilla.org/ko/docs/Web/HTTP/Cookies
+- https://developer.mozilla.org/ko/docs/Web/HTTP/Headers/Cookie
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie
+
 ### 비동기 API
 - https://recordsoflife.tistory.com/1469 
 - https://mangkyu.tistory.com/263
