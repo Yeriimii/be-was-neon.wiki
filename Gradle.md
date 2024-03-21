@@ -42,6 +42,49 @@ project
 - IDE(IntelliJ)에는 Gradle이 내장되어 있다.
 - IDE에서 사용하는 Gradle은 별도로 설치한 Gradle 버전을 사용하지 않고 내장된 버전을 사용한다.
 
-## Gradle command line
+## Gradle Wrapper 사용하기
+- 일반적인 사용법
+```bash
+gradle build
+```
+- Linux or OSX
+```zsh
+./gradlew build
+```
+- Windows PowerShell
+```
+./gradlew.bat build
+`
+``
+- 명령어들은 wrapper가 있는 디렉토리에서 실행됨. 다른 디렉토리에서 실행하려면 상대 경로를 입력해야 한다.
+```zsh
+../gradlew build
+```
 
-## Gradle 
+## Gradle Command Line Interface
+- 단일 작업 실행
+```zsh
+./gradlew [taskName...] [--option-name...]
+```
+
+- 다중 작업 실행
+```zsh
+./gradlew [taskName1 taskName2...] [--option-name...]
+```
+
+- 반대되는 작업에는 `--no-` 를 옵션의 앞부분에 붙인다.
+```zsh
+./gradlew [...] --build-cache
+./gradlew [...] --no-build-cache
+```
+
+### 작업 실행
+- 루트 프로젝트에서 `taskName`을 실행하기 -> 종속된 항목들 모두 실행
+```zsh
+./gradlew :taskName
+```
+- 작업에 옵션 지정하기
+```zsh
+./gradlew taskName --exampleOption=exampleValue
+```
+
