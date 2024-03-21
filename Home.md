@@ -7,7 +7,7 @@
   - [비동기 API - CompletableFuture](https://github.com/Yeriimii/be-was-neon/wiki/Java-Concurrent-%E2%80%90-CompletableFuture)
 
 # WAS 2 주간 학습 목표
-- [쿠키와 세션](https://github.com/Yeriimii/be-was-neon/wiki/Cookie%EC%99%80-Session)
+- [쿠키와 세션, 토큰](https://github.com/Yeriimii/be-was-neon/wiki/Cookie%EC%99%80-Session)
 - Gradle
   - Gradle 설치
   - Gradle 프로젝트 설정
