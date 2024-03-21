@@ -11,8 +11,9 @@
 - 트래킹: 사용자의 행동을 기록하고 분석
 
 ### 주의사항
+- 쿠키는 클라이언트에 저장되기 때문에 정보 유출에 취약하다. 조작도 될 수 있기 때문에 민감한 정보를 쿠키에 입력하면 안된다.
 - 모든 요청마다 쿠키를 전송하기 때문에 성능이 떨어질 수 있다
-- 쿠키를 클라이언트에 저장하려면 Modern APIs의 종류인 [웹 스토리지 API](https://developer.mozilla.org/ko/docs/Web/API/Web_Storage_API)와 [IndexedDB](https://developer.mozilla.org/ko/docs/Web/API/IndexedDB_API)를 이용하면 된다.
+- 쿠키의 용량 제한을 해결하려면 Modern APIs의 종류인 [웹 스토리지 API](https://developer.mozilla.org/ko/docs/Web/API/Web_Storage_API)와 [IndexedDB](https://developer.mozilla.org/ko/docs/Web/API/IndexedDB_API)를 이용하면 된다.
 
 ## 쿠키를 만드는 방법
 - `서버`가 응답 헤더에 `Set-Cookie` 헤더를 전송하면 `클라이언트의 브라우저`가 저장한다.
@@ -40,6 +41,10 @@
   ```
   Set-Cookie: id=a3fWa; Expires=Wed, 21 Oct 2015 07:28:00 GMT; Secure; HttpOnly
   ```
+
+#### (라이프사이클) Max-Age, Expires
+- `Max-Age=1200`: 초 단위로 쿠키의 생명주기를 설정한다. `0` 또는 `음수`를 지정하면 즉시 만료된다.
+- `Expires=Wed, 13 Jan 2021 22:23:01 GMT`: `Wed, 13 Jan 2021 22:23:01 GMT`가 되는 시점에 만료가 된다.
 
 #### (스코프) Domain, Path
 - `Domain=mozila.org` : `developer.mozilla.org` 같은 서브 도메인에 요청을 보낼 때도 사용한다.
