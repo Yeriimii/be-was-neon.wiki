@@ -13,6 +13,8 @@
 - 플러그인
   - Gradle 기능을 확장해주는 플러그인들을 사용할 수 있다.
 
+---
+
 ## Gragle 시작하기
 ### Gradle 프로젝트 구조
 ```text
@@ -42,6 +44,8 @@ project
 - IDE(IntelliJ)에는 Gradle이 내장되어 있다.
 - IDE에서 사용하는 Gradle은 별도로 설치한 Gradle 버전을 사용하지 않고 내장된 버전을 사용한다.
 
+---
+
 ## Gradle Wrapper 사용하기
 - 일반적인 사용법
 ```bash
@@ -60,6 +64,8 @@ gradle build
 ```zsh
 ../gradlew build
 ```
+
+---
 
 ## Gradle Command Line Interface
 - 단일 작업 실행
@@ -88,6 +94,8 @@ gradle build
 ./gradlew taskName --exampleOption=exampleValue
 ```
 
+---
+
 ## 설정 파일(setting.gradle) 기본 사항
 - settings.gradle 설정 파일은 모든 Gradle 프로젝트의 엔트리 포인트다.
 - 설정 파일의 주요 목적은 빌드에 하위 프로젝트를 추가하기 위함 이다.
@@ -101,6 +109,8 @@ gradle build
   ```
   - `rootProject.name = root-project`: 프로젝트 이름을 정의한다.
   - `include('sub-project-a')`: 하위 프로젝트들을 정의한다.
+
+---
 
 ## 스크립트 빌드 (build.gradle)
 ```kotlin
@@ -121,3 +131,11 @@ application {
 }
 ```
 - 여기서 `application` 이라고 정의한 플러그인은 코드를 실행하는데 필요한 Java 애플리케이션의 메인 클래스(프로그램이 실행되는 엔트리 포인트)를 지정한다.
+
+---
+
+## 종속성 관리 기본 사항
+- Gradle의 종속성 관리는 프로젝트 빌드에 필요한 외부 종속성(JAR, 플러그인, 라이브러리, 소스 코드 등)을 자동으로 해결한다.
+
+### 
+
