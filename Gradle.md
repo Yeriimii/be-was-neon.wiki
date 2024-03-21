@@ -34,15 +34,37 @@ project
     ├── build.gradle(.kts)              5️⃣
     └── src                             6️⃣
 ```
-1️⃣ 래퍼 파일 등을 저장하는 gradle 디렉터리
-2️⃣ 종속성 관리를 위한 Gradle 버전 카탈로그
-3️⃣ Gradle 래퍼 스크립트
-4️⃣ 루트 프로젝트 이름과 하위 프로젝트를 정의하는 Gradle 설정 파일
-5️⃣ 두 하위 프로젝트의 Gradle 빌드 스크립트
-6️⃣ 프로젝트의 소스 코드 및/또는 추가 파일
+- 1️⃣ 래퍼 파일 등을 저장하는 gradle 디렉터리
+- 2️⃣ 종속성 관리를 위한 Gradle 버전 카탈로그
+- 3️⃣ Gradle 래퍼 스크립트
+- 4️⃣ 루트 프로젝트 이름과 하위 프로젝트를 정의하는 Gradle 설정 파일
+- 5️⃣ 두 하위 프로젝트의 Gradle 빌드 스크립트
+- 6️⃣ 프로젝트의 소스 코드 및/또는 추가 파일
 
 - IDE(IntelliJ)에는 Gradle이 내장되어 있다.
 - IDE에서 사용하는 Gradle은 별도로 설치한 Gradle 버전을 사용하지 않고 내장된 버전을 사용한다.
+- CLI 환경에서 gradle init 커맨드로 생성하는 프로젝트와, IDE에서 생성하는 프로젝트 구조 사이에는 약간의 차이가 존재한다. gradle init 으로 직접 생성하는 경우, src 디렉토리와 build.gradle 파일은 app/ 경로 하위에 생성된다. 
+
+```zsh
+├── app
+│   ├── build.gradle
+│   └── src
+│       ├── main
+│       │   ├── java
+│       │   │   └── App.java
+│       │   └── resources
+│       └── test
+│           ├── java
+│           │   └── AppTest.java
+│           └── resources
+├── gradle
+│   └── wrapper
+│       ├── gradle-wrapper.jar
+│       └── gradle-wrapper.properties
+├── gradlew
+├── gradlew.bat
+└── settings.gradle
+```
 
 ---
 
@@ -153,18 +175,60 @@ dependencies {
     testImplementation(libs.mockito.core)   3️⃣
 }
 ```
-1️⃣ Android 앱 빌드와 관련된 여러 기능을 추가하는 Android Gradle 플러그인을 이 프로젝트에 적용
-2️⃣ 프로젝트에 Material 종속성을 추가
-3️⃣ 프로젝트에 Mockito 종속성을 추가
+- 1️⃣ Android 앱 빌드와 관련된 여러 기능을 추가하는 Android Gradle 플러그인을 이 프로젝트에 적용
+- 2️⃣ 프로젝트에 Material 종속성을 추가
+- 3️⃣ 프로젝트에 Mockito 종속성을 추가
+
+```groovy
+repositories {
+    mavenCentral() // 메이븐 중앙 저장소 추가
+    maven {
+        allowInsecureProtocol(true)
+        url 'https://repo.company.com/repository/maven-repository/' // 사내 maven repository에서 라이브러리 가져오기
+    }
+}
+```
+
+#### dependencies 옵션들
+- implementation: 의존 라이브러리 수정시 본 모듈까지만 재빌드한다.
+- api: 의존 라이브러리 수정시 본 모듈을 의존하는 모듈들을 전부 재빌드한다.
+- compileOnly: compile 시에만 빌드하고 빌드 결과물에는 포함하지 않는다.
+- testImplementation: 테스트 코드를 수행할 때만 적용
+- annotationProcessor: annotation processor 명시 (ex. annotationProcessor 'org.projectlombok:lombok')
 
 ---
 
 ## 작업(task) 기본 사항
-- 작업(task)은 JAR 생성, Javadoc 생성, 리포지토리에 아카이브 게시 등 빌드가 수행하는 독립적인 작업 단위를 말한다.
+- 작업(task)은 빌드, 테스트, 배포 등의 단계를 수행하는 작업 단위를 말한다.
 - `build` 명령어나 프로젝트 디렉토리에서 `./gradlew` 래퍼를 호출해서 작업을 실행한다.
 ```zsh
 ./gradlew build
 ```
+
+### task 작성하기
+- `task` 작성 구조
+  ```groovy
+  task 태스크이름 {
+      ... 작업들
+  }
+  ```
+  ```groovy
+  task sayHello {
+      println 'Hello world'
+  }
+  ```
+- 태스크 실행 순서 지정
+  ```groovy
+  task greeting {
+      doFirst {
+          println 'hello'
+      }
+
+      doLast {
+          println 'bye'
+      }
+  }
+  ```
 
 ### 사용가능한 작업(task)
 - 프로젝트에서 실행할 수 있는 모든 작업은 Gradle 플러그인과 빌드 스크립트(build.gradle)에서 제공된다.
@@ -195,9 +259,21 @@ dependencies {
 
 ## 플러그인
 - Java 코드 컴파일 기능 같은 대부분의 기능은 플러그인에 의해 추가된다.
+- Gradle 플러그인은 빌드 스크립트에 새로운 태스크를 추가하거나 기존 태스크의 동작을 변경한다.
+- 플러그인을 등록하면 해당 플러그인에 포함된 수많은 Task들이 Gradle 파일로 들어온다.
 - 예를 들면
   - Spring Boot Gradle 플러그인은 org.springframework.bootSpring Boot 지원을 제공합니다.
   - Google 서비스 Gradle 플러그인은 com.google.gms:google-servicesAndroid 애플리케이션에서 Google API 및 Firebase 서비스를 활성화합니다.
+- 플러그인 사용 예시
+```groovy
+plugins {
+    id 'org.springframework.boot' version '2.5.1'
+    id 'io.spring.dependency-management' version '1.0.11.RELEASE'
+    id "com.ewerk.gradle.plugins.querydsl" version "1.0.10"
+    id "org.asciidoctor.convert" version "1.5.9.2"
+    id 'java'
+}
+```
 
 ### 핵심 플러그인
 - `java` 같은 플러그인은 Gradle 핵심 플러그인 중 하나다.
