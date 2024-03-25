@@ -188,6 +188,7 @@ classDiagram
     RequestHandler <-- HttpProcessor : Association
     LoginManager <-- Database : Association
     Database -- User 
+    WebServer <-- RequestHandler : Association
 ```
 
 # 시퀀스 다이어그램
@@ -217,7 +218,6 @@ sequenceDiagram
     activate client
     client-->>client: 11. 화면 구성
     deactivate client
-    WebServer <-- RequestHandler : Association
 ```
 
 # 데이터 흐름도
