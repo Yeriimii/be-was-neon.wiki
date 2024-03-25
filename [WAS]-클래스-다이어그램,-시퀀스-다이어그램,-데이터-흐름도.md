@@ -217,6 +217,7 @@ sequenceDiagram
     activate client
     client-->>client: 11. 화면 구성
     deactivate client
+    WebServer <-- RequestHandler : Association
 ```
 
 # 데이터 흐름도
