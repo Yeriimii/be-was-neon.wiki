@@ -173,6 +173,7 @@ classDiagram
     MemberList <-- Database : Association
     MemberList *-- SessionManager : Composition
     MemberSave --|> StaticHtmlProcessor : Inheritance
+    MemberSave <-- Database : Association
     MemberLogin --|> StaticHtmlProcessor : Inheritance
     MemberLogin *-- LoginManager : Composition
     MemberLogin *-- SessionManager : Composition
@@ -184,7 +185,8 @@ classDiagram
     RequestHandler *-- HttpRequest : Composition 
     RequestHandler *-- HttpResponse : Composition 
     RequestHandler <-- UriMapper : Association 
-    RequestHandler <-- HttpProcessor : Association 
+    RequestHandler <-- HttpProcessor : Association
+    LoginManager <-- Database : Association
     Database -- User 
 ```
 
