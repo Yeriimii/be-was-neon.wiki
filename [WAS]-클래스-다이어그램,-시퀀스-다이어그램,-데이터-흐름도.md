@@ -166,9 +166,9 @@ classDiagram
         -createUserList(Collection~User~ users) String
     }
     
-    StaticHtmlProcessor --|> HttpProcessor : Inheritance
+    StaticHtmlProcessor ..|> HttpProcessor : Realization
     StaticHtmlProcessor <-- ResourceHandler : Association
-    DynamicHtmlProcessor --|> HttpProcessor : Inheritance
+    DynamicHtmlProcessor ..|> HttpProcessor : Realization
     MemberList --|> DynamicHtmlProcessor : Inheritance
     MemberList <-- Database : Association
     MemberList *-- SessionManager : Composition
@@ -183,6 +183,9 @@ classDiagram
     RequestHandler <-- HttpResponseConverter : Association
     RequestHandler *-- HttpRequest : Composition 
     RequestHandler *-- HttpResponse : Composition 
+    RequestHandler <-- UriMapper : Association 
+    RequestHandler <-- HttpProcessor : Association 
+    Database -- User 
 ```
 
 # 시퀀스 다이어그램
