@@ -1,3 +1,32 @@
+# 시퀀스 다이어그램
+```mermaid
+sequenceDiagram
+    actor client
+    client->>WebServer: 1. GET 요청: '/index.html'
+    activate WebServer
+    WebServer->>WebServer: 2. accept --> Socket(connection) 생성 
+    deactivate WebServer
+    WebServer->>RequestHandler: 3. Socket(connection) 전달
+    activate RequestHandler
+    RequestHandler->>RequestHandler: 4. HttpConverter --> `HttpRequest`, `HttpResponse` 변환
+    RequestHandler->>UriMapper: 5. `HttpRequest`를 처리할 수 있는 `Processor` 전달 요청
+    activate UriMapper
+    UriMapper-->>RequestHandler: 6. `Processor` 반환 (HttpRequest, HttpResponse 처리)
+    deactivate UriMapper
+    RequestHandler->>HtmlProcessor: 7. `Processor` 로직 실행 (없으면 404 Not Found)
+    activate HtmlProcessor
+    HtmlProcessor->>ResourceHandler: 8. 정적 리소스 파일 변환 요청
+    activate ResourceHandler
+    ResourceHandler-->>HtmlProcessor: 9. byte array 반환
+    deactivate ResourceHandler
+    HtmlProcessor-->>client: 10. `HttpResponse` 응답
+    deactivate HtmlProcessor
+    deactivate RequestHandler
+    activate client
+    client-->>client: 11. 화면 구성
+    deactivate client
+```
+
 # 데이터 흐름도
 <img width="1428" alt="WAS-DFD" src="https://github.com/Yeriimii/be-was-neon/assets/87357932/3fe8a673-701c-4eda-a51f-3757b0793876">
 
