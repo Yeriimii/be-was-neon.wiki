@@ -1,3 +1,190 @@
+# 클래스 다이어그램
+```mermaid
+classDiagram
+    class WebServer {
+        +$DEFAULT_PORT: 8080
+        +$main()
+    }
+    
+    class RequestHandler {
+        -Socet connection
+        -HttpRequest request
+        -HttpResponse response
+        +run()
+        +handle(HttpProcessor processor)
+        +findProcessor(String uri)
+    }
+    
+    class HttpRequest {
+        -HttpMethod method
+        -HttpRequestUri requestURI
+        -HttpVersion httpVersion
+        -Map~String, String~ headers
+        -Map~String, String~ parameter
+        +getMethod() HttpMethod
+        +getRequestURI() String
+        +getHttpVersion() String
+        +getHeader(String headerName) String
+        +getParameter(String parameterName) String
+        +getCoookie() List~Cookie~
+    }
+
+    class HttpResponse {
+        -String contentType
+        -String charset
+        -String contentLength
+        -String lastModified
+        -String location
+        -DataOutputStream dos
+        +setHttpVersion(String httpversion)
+        +setStatusCode(HttpStatus status)
+        +setContentType(String contentType)
+        +setCharset(String charset)
+        +setContentLength(int contentLength)
+        +setLastModified(LocalDataTime lastModified)
+        +setLocation(String location)
+        +setMessageBody(String stringMessage)
+        +setMessageBody(String bytesMessageBody)
+        +flush()
+        +addCookie(Cookie cookie)
+        +addCookies(List~Cookie~ cookies)
+        -writeString(String string)
+        -writeBytes(byte[] bytes)
+    }
+    
+    class HttpRequestConverter {
+        -int METHOD_INDEX
+        -int URL_INDEX
+        -int HTTP_VERSION_INDEX
+        +convertToHttpRequest(Socket connection) HttpRequest
+        +makeOneLine(Socket connection) String
+        -calculateContentLength(String line) int
+        -decode(String header) String
+        +convert(String header) HttpRequest
+        -splitRequestLine(String header)
+        -getMethod(String[] requestLine) HttpMethod
+        -getRequestURI(String[] requestLine) String
+        -getHttpVersion(String[] requestLine) String
+        -getHttpBody(String header) String
+        -getFullUri(String[] requestLine) String
+    }
+    
+    class HttpResponseConverter {
+        +convertToHttpResponse(Socket connection) HttpResponse
+    }
+    
+    class HttpRequestParser {
+        <<enumeration>>
+      REQUEST_LINE
+      HEADERS
+      QUERY_PARAMETER
+      +parseRequestLine(String header) String
+      +parseHeader(String header) Map~String, String~
+      +parseParams(String header) Map~String, String~
+    }
+    
+    class ResourceHandler {
+        +RESOURCE_PATH
+        +TEMPLATE_PATH
+        +INDEX_HTML
+        +Map~String, String~ FILE_EXTENSION_MAP
+        +read() byte[]
+        +readTemplate(String templateName) String
+        +getExtension(String uri) String
+    }
+    
+    class Database {
+        -Map~String, User~ users
+        +addUser(User user)
+        +findUserById(String userId) Optional~User~
+        +findAll() Collection~User~
+        +clear()
+    }
+    
+    class User {
+        -String userId
+        -String password
+        -String name
+        -String email
+    }
+    
+    class LoginManager {
+        +login(String id, String password) Optional~User~
+    }
+    
+    class UriMapper {
+        -$Map~String, HttpProcessor~ URI_MAP
+        -$setUriMap()
+        +getProcessor(String uri) Optional~HttpProcessor~
+    }
+    
+    class SessionManager {
+        -Map~String, SessionUser~ session
+        +createSession()
+        +enroll(String sessionId, User user)
+        +getSession(String sessionId) Optional~SessionUser~
+        +delete(String sessionId)
+        +clear()
+        +findSessionId(List~Cookie~ cookies, String sessionKey) String
+        -cleanSessoinId(String sessionId) String
+    }
+    
+    class HttpProcessor {
+        <<abstract>>
+        +$BASIC_HTTP_VERSION
+        +$BASIC_CHAR_SET
+        *process(HttpRequest request, HttpResponse response)
+        +service(HttpRequest request, HttpResponse response)
+        +getBytes(HttpRequest request) byte[]
+        +responseHeader200(HttpResponse response, String contentType)
+        +responseHeader302(HttpResponse response, String location)
+        +responseMessage(HttpResponse response, byte[] resource)
+        +responseMessage(HttpResponse response, StringBuilder builder)
+        +getContentType(HttpRequest request) String
+    }
+    
+    class StaticHtmlProcessor {
+    }
+    
+    class DynamicHtmlProcessor {
+        -StringBuilder htmlBuilder
+        +readTemplate(String templateName) String
+        +changeHtml(String start, String end, String dynamicTemplate)
+        -createUserProfile(Stirng userId) String
+    }
+    
+    class MemberSave {
+    }
+    
+    class MemberLogin {
+    }
+    
+    class MemberLogout {
+    }
+    
+    class MemberList {
+        -createUserList(Collection~User~ users) String
+    }
+    
+    StaticHtmlProcessor --|> HttpProcessor : Inheritance
+    StaticHtmlProcessor <-- ResourceHandler : Association
+    DynamicHtmlProcessor --|> HttpProcessor : Inheritance
+    MemberList --|> DynamicHtmlProcessor : Inheritance
+    MemberList <-- Database : Association
+    MemberList *-- SessionManager : Composition
+    MemberSave --|> StaticHtmlProcessor : Inheritance
+    MemberLogin --|> StaticHtmlProcessor : Inheritance
+    MemberLogin *-- LoginManager : Composition
+    MemberLogin *-- SessionManager : Composition
+    MemberLogout --|> StaticHtmlProcessor : Inheritance
+    MemberLogout *-- SessionManager : Composition
+    RequestHandler <-- HttpRequestConverter : Association
+    HttpRequestConverter <-- HttpRequestParser : Association
+    RequestHandler <-- HttpResponseConverter : Association
+    RequestHandler *-- HttpRequest : Composition 
+    RequestHandler *-- HttpResponse : Composition 
+```
+
 # 시퀀스 다이어그램
 ```mermaid
 sequenceDiagram
